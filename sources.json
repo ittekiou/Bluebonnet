@@ -6,6 +6,12 @@
       "type": "feed",
       "label": "🐝 こえと言葉のブログ",
       "url": "https://jimt.hatenablog.com/feed"
+    },
+    {
+      "id": "honeystack",
+      "type": "feed",
+      "label": "🍯 蜜壺｜Honeystack",
+      "url": "https://bluebone.hateblo.jp/feed"
     }
   ]
 }
