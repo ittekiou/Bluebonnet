@@ -1,0 +1,53 @@
+name: Bluebonnet - delivery
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run（見るだけ）／ init（台帳登録だけ）／ deliver（配送）"
+        required: true
+        default: "dry-run"
+        type: choice
+        options: ["dry-run", "init", "deliver"]
+  # 定時便は手動テスト後に設定する。
+
+# 同時に二つ動かさない（二重配送の防止）
+concurrency:
+  group: bluebonnet-delivery
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # ledger.json を書き戻すため
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # 待たされた回でも、いちばん新しい台帳から始める
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Pillow   # 大きなカードの絵を縮めるため
+        run: pip install --quiet pillow
+      - name: Deliver
+        env:
+          MODE: ${{ inputs.mode || 'deliver' }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/deliver.py
+      - name: Save ledger
+        if: always()
+        run: |
+          if git diff --quiet -- ledger.json; then
+            echo "台帳の変更なし"
+          else
+            git config user.name "bluebonnet-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ledger.json
+            git commit -m "ledger: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
