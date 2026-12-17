@@ -1,0 +1,11 @@
+{
+  "max_per_run": 3,
+  "sources": [
+    {
+      "id": "koe-kotoba",
+      "type": "feed",
+      "label": "🐝 こえと言葉のブログ",
+      "url": "https://jimt.hatenablog.com/feed"
+    }
+  ]
+}
